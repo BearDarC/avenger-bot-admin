@@ -4,7 +4,7 @@ import axios from 'axios';
 const api = axios.create({
     // 因為有 Vite Proxy 設定，這裡可以直接使用 /api 作為相對路徑
     // 部署到正式環境時，可以透過 Vite 的環境變數 (import.meta.env) 來替換為正式主機的 URL
-    baseURL: '/api',
+    baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
