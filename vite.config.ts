@@ -6,8 +6,10 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
-export default defineConfig({
-    base: '/backend-vue/',
+export default defineConfig(({mode}) => ({
+    // 🌟 判斷：如果是本地部署 (development)，基底就是 '/backend-vue/'
+    // 如果是正式上線 (production)，基底就是 '/Avenger/backend-vue/'
+    base: mode === 'development' ? '/backend-vue/' : '/Avenger/backend-vue/',
     build: {
         outDir: 'dist/backend-vue',
     },
@@ -36,4 +38,4 @@ export default defineConfig({
             }
         },
     },
-})
+}))

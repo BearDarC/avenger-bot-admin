@@ -52,14 +52,14 @@ const handleLogout = () => {
       <!-- 導覽選單 -->
       <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-3 custom-scrollbar">
         <!-- Vue Router 支援 active-class，當網址吻合時會自動套用裡面的樣式 -->
-        <RouterLink to="/bosses" title="Bosses 首領"
+        <RouterLink to="/admin/bosses" title="Bosses 首領"
                     active-class="bg-cyan-950/50 text-cyan-300 border-l-4 border-cyan-400 shadow-[inset_0_0_20px_rgba(34,211,238,0.1)]"
                     :class="isCollapsed ? 'justify-center px-0' : 'px-4'"
                     class="flex items-center py-3 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-cyan-950/30 hover:drop-shadow-[0_0_8px_rgba(34,211,238,0.6)] font-medium uppercase tracking-widest text-sm transition-all duration-300 border-l-4 border-transparent">
           <span class="text-lg shrink-0" :class="isCollapsed ? 'mr-0' : 'mr-3'">👾</span> <span v-show="!isCollapsed"
                                                                                                class="whitespace-nowrap">Bosses</span>
         </RouterLink>
-        <RouterLink to="/heroes" title="Heroes 英雄"
+        <RouterLink to="/admin/heroes" title="Heroes 英雄"
                     active-class="bg-cyan-950/50 text-cyan-300 border-l-4 border-cyan-400 shadow-[inset_0_0_20px_rgba(34,211,238,0.1)]"
                     :class="isCollapsed ? 'justify-center px-0' : 'px-4'"
                     class="flex items-center py-3 rounded-lg text-slate-400 hover:text-cyan-400 hover:bg-cyan-950/30 hover:drop-shadow-[0_0_8px_rgba(34,211,238,0.6)] font-medium uppercase tracking-widest text-sm transition-all duration-300 border-l-4 border-transparent">

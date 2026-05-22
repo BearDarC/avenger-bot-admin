@@ -24,7 +24,7 @@ const handleLogin = () => {
   toast.success('登入成功！');
 
   // 登入成功後，將使用者導向首頁（或未來的後台管理儀表板）
-  router.push('/');
+  router.push('/admin/heroes');
 };
 </script>
 
