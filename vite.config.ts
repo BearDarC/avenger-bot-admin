@@ -1,0 +1,39 @@
+import {fileURLToPath, URL} from 'node:url'
+
+import {defineConfig} from 'vite'
+import vue from '@vitejs/plugin-vue'
+import vueDevTools from 'vite-plugin-vue-devtools'
+import tailwindcss from "@tailwindcss/vite";
+
+// https://vite.dev/config/
+export default defineConfig({
+    base: '/backend-vue/',
+    build: {
+        outDir: 'dist/backend-vue',
+    },
+    plugins: [
+        vue(),
+        vueDevTools(),
+        tailwindcss(),
+    ],
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL('./src', import.meta.url))
+        },
+    },
+    server: {
+        proxy: {
+            // 將前端發出的 /api 請求，代理到 Laravel 開發伺服器
+            '/api': {
+                target: 'http://localhost:8000', // 請確認這裡是你 Laravel 本地伺服器的網址與 Port
+                changeOrigin: true,
+                secure: false,
+            },
+            // 將本地端開發時的圖片請求，也轉發給 Laravel 伺服器
+            '/UploadPhoto': {
+                target: 'http://localhost:8000',
+                changeOrigin: true,
+            }
+        },
+    },
+})
