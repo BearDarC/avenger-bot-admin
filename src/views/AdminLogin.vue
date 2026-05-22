@@ -6,6 +6,9 @@ import {toast} from 'vue3-toastify';
 const inputToken = ref('');
 const router = useRouter();
 
+// 從環境變數讀取版本號，如果沒有設定則預設為 '1.0'
+const appVersion = import.meta.env.VITE_APP_VERSION || '1.0';
+
 onMounted(() => {
   const savedToken = localStorage.getItem('adminToken');
   if (savedToken) {
@@ -82,7 +85,9 @@ const handleLogin = () => {
 
       <!-- 底部裝飾 -->
       <div class="mt-8 pt-4 border-t border-slate-800 text-center">
-        <span class="text-[10px] font-mono text-slate-600 tracking-widest">SHIELD SECURE NETWORK V1.0</span>
+        <span class="text-[10px] font-mono text-slate-600 tracking-widest">SHIELD SECURE NETWORK V{{
+            appVersion
+          }}</span>
       </div>
 
     </div>
