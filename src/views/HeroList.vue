@@ -11,6 +11,7 @@ const {
   errorMessage,
   fetchHeroes,
   fetchHeroesLevels,
+  getHero,
   createHero,
   deleteHero,
   updateHeroLevels,
@@ -63,12 +64,24 @@ const galleryInput = ref<HTMLInputElement | null>(null);
 const galleryImages = ref<any[]>([]); // 從資料庫讀取已存在的影像
 const newGalleryFiles = ref<{ file: File, preview: string }[]>([]); // 準備上傳的新影像
 
-const promptEditHero = (hero: any) => {
+const promptEditHero = async (hero: any) => {
+  // 1. 先用列表現有的基本資料墊檔，讓 Modal 瞬間打開不卡頓
   editingHero.value = {...hero};
-  // 假設 API 會在英雄物件中帶入 gallery_images 陣列，這裡先載入舊圖片
-  galleryImages.value = hero.gallery_images || [];
+  galleryImages.value = []; // 先清空舊圖避免殘留
   newGalleryFiles.value = [];
   isEditModalOpen.value = true;
+
+  // 2. 背景非同步去抓取該英雄的「所有圖片」等詳細資料
+  try {
+    // 去打 Laravel 的 show 方法
+    const fullHeroData = await getHero(hero.id);
+
+    // 將回傳的全部圖片陣列，塞給畫面的影像庫變數
+    galleryImages.value = fullHeroData.gallery_images || [];
+  } catch (error) {
+    toast.error('無法取得該英雄的完整影像庫資料');
+    console.error(error);
+  }
 };
 
 const handleGallerySelect = (event: Event) => {
@@ -89,17 +102,33 @@ const removeNewGalleryImage = (index: number) => {
   newGalleryFiles.value.splice(index, 1);
 };
 
-const removeExistingGalleryImage = async (imageId: number) => {
-  if (!confirm('確定要永久刪除這張影像嗎？此操作將不可復原。')) return;
+
+// 控制刪除單張影像 Modal 的開關與資料
+const isDeleteImageModalOpen = ref(false);
+const imageToDelete = ref<number | null>(null);
+const isDeletingImage = ref(false);
+
+const promptDeleteGalleryImage = (imageId: number) => {
+  imageToDelete.value = imageId;
+  isDeleteImageModalOpen.value = true;
+};
+
+const confirmDeleteGalleryImage = async () => {
+  if (imageToDelete.value === null) return;
+  isDeletingImage.value = true;
   try {
     // 呼叫刪除 API 刪除指定的單張照片
-    await deleteHeroImage(imageId);
+    await deleteHeroImage(imageToDelete.value);
     // 成功後將圖片從畫面上的陣列中濾除
-    galleryImages.value = galleryImages.value.filter(img => img.id !== imageId);
+    galleryImages.value = galleryImages.value.filter(img => img.id !== imageToDelete.value);
     toast.success('影像已刪除');
+    isDeleteImageModalOpen.value = false;
+    imageToDelete.value = null;
   } catch (error) {
     toast.error('影像刪除失敗');
     console.error(error);
+  } finally {
+    isDeletingImage.value = false;
   }
 };
 
@@ -119,7 +148,10 @@ const handleEditHero = async () => {
       }
     }
     toast.success('資料更新成功！');
-    isEditModalOpen.value = false;
+    // 🌟 不關閉 Modal，改為重新抓取該英雄的最新圖片來刷新畫面
+    const fullHeroData = await getHero(editingHero.value.id);
+    galleryImages.value = fullHeroData.gallery_images || [];
+    newGalleryFiles.value = []; // 清空剛剛上傳的待傳圖片
     await fetchHeroes();
   } catch (error) {
     toast.error('更新失敗，請檢查 Console');
@@ -369,22 +401,9 @@ onMounted(() => {
               <div v-if="galleryImages.length > 0 || newGalleryFiles.length > 0"
                    class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
 
-                <!-- 顯示從資料庫讀取的現有圖片 -->
-                <div v-for="image in galleryImages" :key="image.id"
-                     class="relative group aspect-square rounded-lg border border-slate-700 overflow-hidden bg-slate-900 shadow-inner">
-                  <img :src="image.url || image.image_url"
-                       class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300"/>
-                  <div
-                      class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300 backdrop-blur-sm">
-                    <button @click="removeExistingGalleryImage(image.id)"
-                            class="text-red-400 border border-red-500/50 bg-red-900/50 px-3 py-1.5 rounded font-mono text-xs hover:bg-red-500 hover:text-white transition-colors shadow-lg">
-                      永久刪除
-                    </button>
-                  </div>
-                </div>
 
-                <!-- 顯示準備要上傳的新圖片 (會有虛線與待傳標籤) -->
-                <div v-for="(newImg, index) in newGalleryFiles" :key="index"
+                <!-- 🌟 將待上傳的新圖片移到最上方 -->
+                <div v-for="(newImg, index) in newGalleryFiles" :key="'new-' + index"
                      class="relative group aspect-square rounded-lg border-2 border-cyan-500/50 border-dashed overflow-hidden bg-cyan-950/20">
                   <img :src="newImg.preview" class="w-full h-full object-cover opacity-50"/>
                   <div
@@ -400,6 +419,19 @@ onMounted(() => {
                   </div>
                 </div>
 
+                <!-- 顯示從資料庫讀取的現有圖片 -->
+                <div v-for="image in galleryImages" :key="image.id"
+                     class="relative group aspect-square rounded-lg border border-slate-700 overflow-hidden bg-slate-900 shadow-inner">
+                  <img :src="image.url || image.image_url"
+                       class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300"/>
+                  <div
+                      class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300 backdrop-blur-sm">
+                    <button @click="promptDeleteGalleryImage(image.id)"
+                            class="text-red-400 border border-red-500/50 bg-red-900/50 px-3 py-1.5 rounded font-mono text-xs hover:bg-red-500 hover:text-white transition-colors shadow-lg">
+                      永久刪除
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <!-- 空狀態 -->
@@ -525,6 +557,47 @@ onMounted(() => {
             <button @click="confirmDeleteHero" :disabled="isDeleting"
                     class="bg-red-600/80 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-6 rounded-lg transition-all shadow-md shadow-red-500/20 hover:shadow-lg hover:shadow-red-500/40">
               {{ isDeleting ? '刪除中...' : '確認刪除' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
+
+  <!-- 刪除影像確認 Modal (疊加在編輯視窗之上) -->
+  <Teleport to="body">
+    <Transition name="modal-fade">
+      <div v-if="isDeleteImageModalOpen"
+           class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div
+            class="w-full max-w-sm bg-slate-900/95 backdrop-blur-xl border border-red-700/50 rounded-2xl shadow-2xl shadow-red-500/30 flex flex-col">
+
+          <div class="flex justify-between items-center p-4 border-b border-slate-800 shrink-0">
+            <h3 class="text-lg font-bold text-red-400 uppercase tracking-widest flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+              警告：影像刪除
+            </h3>
+            <button @click="isDeleteImageModalOpen = false"
+                    class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-full transition-colors">
+              ✕
+            </button>
+          </div>
+
+          <div class="p-6 text-slate-300 text-center">
+            <p>確定要將這張影像</p>
+            <p>從神盾局資料庫中永久刪除嗎？</p>
+            <p class="text-xs text-red-400/80 mt-4 font-mono bg-red-950/30 p-2 rounded border border-red-900/50">
+              ※ 警告：此操作將無法復原 (IRREVERSIBLE)
+            </p>
+          </div>
+
+          <div class="p-4 border-t border-slate-800 shrink-0 flex justify-end gap-3">
+            <button @click="isDeleteImageModalOpen = false"
+                    class="text-slate-400 hover:text-slate-200 font-bold py-2 px-4 rounded-lg transition-colors">取消
+            </button>
+            <button @click="confirmDeleteGalleryImage" :disabled="isDeletingImage"
+                    class="bg-red-600/80 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-2 px-6 rounded-lg transition-all shadow-md shadow-red-500/20 hover:shadow-lg hover:shadow-red-500/40">
+              {{ isDeletingImage ? '刪除中...' : '確認刪除' }}
             </button>
           </div>
         </div>
