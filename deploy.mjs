@@ -6,8 +6,8 @@ import {fileURLToPath} from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // 定義路徑 (透過相對路徑找到旁邊的 Laravel 專案)
-const laravelPublicPath = path.resolve(__dirname, '../../CharliePHP/AvengerBot/public/backend-vue');
-const laravelViewPath = path.resolve(__dirname, '../../CharliePHP/AvengerBot/resources/views/backend-spa.blade.php');
+const laravelPublicPath = path.resolve(__dirname, '../../laravel/public/backend-vue');
+const laravelViewPath = path.resolve(__dirname, '../../laravel/resources/views/backend-spa.blade.php');
 const vueDistPath = path.resolve(__dirname, 'dist/backend-vue');
 
 console.log('🚀 開始將 Vue 打包檔案搬移至 Laravel...');

@@ -1,93 +1,104 @@
-# Vue - Avenger RPG
+# 🛡️ AvengerBot Admin Dashboard (神盾局管理後台)
 
+這是一個極具 **科幻 / 賽博龐克 (Cyberpunk) 風格** 的深色主題管理後台。作為 AvengerBot 的前端介面，本專案採用 Vue 3 (Composition API) 構建，並深度整合 Laravel 後端 API，提供流暢的 SPA (單頁應用程式) 體驗。
 
+---
 
-## Getting started
+## ✨ 核心特色功能
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **科幻儀表板 UI**：全站深色模式，帶有霓虹發光特效、毛玻璃背景與終端機風格字體。
+- **英雄與首領管理 (Hero & Boss Management)**：一站式的 CRUD 泡泡視窗 (Modal) 操作，無需跳轉頁面。
+- **動態雷達能力圖**：即時預覽英雄與首領在不同等級下的能力數值 (HP, EXP, ATK, DEF)。
+- **專屬影像資料庫 (Gallery)**：支援多圖上傳、預覽、以及帶有防呆警告的永久刪除機制。
+- **自動化混合部署 (Embedded SPA)**：透過客製化腳本，一鍵編譯並無縫整合至 Laravel 後端託管。
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## 🛠️ 技術堆疊 (Tech Stack)
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **框架**: [Vue 3](https://vuejs.org/) (Composition API / `<script setup>`)
+- **建置工具**: Vite
+- **路由**: Vue Router (支援動態基底路徑切換)
+- **樣式**: Tailwind CSS
+- **HTTP 客戶端**: Axios
+- **狀態與提示**: `vue3-toastify` (全域通知)
 
+---
+
+## ⚙️ 環境變數設定
+
+專案會根據指令自動讀取對應的環境變數檔。請在專案根目錄建立以下兩個檔案：
+
+### 1. 本地開發用 (`.env.development`)
+```env
+# 本地開發時，前端是從根目錄啟動的
+VITE_ROUTER_BASE=/
+# 本地開發時，API 直接打 /api，再交由 Vite Proxy 轉發給 Laravel 8000
+VITE_API_BASE_URL=/api
+# 系統版本號
+VITE_APP_VERSION=1.0-dev
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/BearDarCharlie/vue-avenger-rpg.git
-git branch -M main
-git push -uf origin main
+
+### 2. 正式上線用 (`.env.production`)
+```env
+# 正式上線時，Laravel 會將靜態檔案放在 /Avenger/ 子目錄下
+VITE_ROUTER_BASE=/dir/
+# 正式上線時，打 API 必須加上前綴
+VITE_API_BASE_URL=/dir/api
+# 系統版本號 (每次大更新請調整此數值以破除快取)
+VITE_APP_VERSION=1.0
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.com/BearDarCharlie/vue-avenger-rpg/-/settings/integrations)
+## 🚀 開發與部署指令
 
-## Collaborate with your team
+本專案已配備客製化的 `deploy.mjs` 腳本，可自動清理並搬移打包檔案至鄰近的 Laravel 專案 (`../../laravel`) 中。
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### 📦 專案安裝
+```sh
+npm install
+```
 
-## Test and Deploy
+### 🧑‍💻 本地開發模式 (HMR)
+啟動 Vite 開發伺服器，支援熱更新。API 請求將自動透過 proxy 轉發至 `http://localhost:8000`。
+```sh
+npm run dev
+```
 
-Use the built-in continuous integration in GitLab.
+### 🕵️‍♂️ 本地整合部署測試
+以 `development` 模式打包，並將檔案部署到本地端的 Laravel public 目錄。適用於測試 Laravel 整合效果 (`http://127.0.0.1:8000/admin`)。
+```sh
+npm run deploy:local
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+### ☁️ 正式上線部署
+以 `production` 模式打包，加上 `/dir` 子目錄前綴，並將檔案部署到本地 Laravel 資料夾。
+```sh
+npm run deploy
+```
+> **⚠️ 部署後續動作**：執行完畢後，請至 Laravel 專案進行 `git commit` 與 `git push`，然後在 Unraid 伺服器上執行 `git pull` 與 `php artisan view:clear` 即可完成網站更新。
 
-***
+---
 
-# Editing this README
+## 📂 目錄結構重點
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```text
+CharlieVue/AvengerBot/
+ ├── src/
+ │   ├── assets/        # Tailwind 與全域 CSS
+ │   ├── composables/   # 共用邏輯 (useHeroes, useBosses)
+ │   ├── layouts/       # 頁面外框 (AppLayout, 包含側邊欄與登出邏輯)
+ │   ├── router/        # Vue Router (包含登入攔截守衛)
+ │   ├── utils/         # 工具函式 (axios 實體封裝)
+ │   └── views/         # 頁面視圖 (AdminLogin, HeroList, BossList)
+ ├── deploy.mjs         # 🌟 自動化搬移部署腳本
+ ├── vite.config.ts     # Vite 設定 (包含 Proxy 與動態 base 路徑)
+ └── tailwind.config.js # Tailwind 設計系統設定
+```
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+> **System Status**: `ONLINE`  
+> **Security Level**: `MAXIMUM`  
+> **Access**: `AUTHORIZED PERSONNEL ONLY`
