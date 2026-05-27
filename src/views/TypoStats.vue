@@ -260,17 +260,17 @@ onMounted(async () => {
 <template>
   <div class="max-w-5xl mx-auto p-4 sm:p-6 mt-4">
     <!-- 頁面標題與小點點裝飾 -->
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-6">
       <div>
-        <h2 class="text-2xl font-black text-cyan-400 tracking-wider flex items-center gap-3">
-          <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse"></span>
+        <h2 class="text-xl sm:text-2xl font-black text-cyan-400 tracking-wider flex items-center gap-2 sm:gap-3">
+          <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee] animate-pulse shrink-0"></span>
           錯字排行與趨勢分析
         </h2>
-        <p class="text-xs text-slate-500 font-mono mt-1">TYPO STATISTICS & LEADERBOARD</p>
+        <p class="text-[10px] sm:text-xs text-slate-500 font-mono mt-1">TYPO STATISTICS & LEADERBOARD</p>
       </div>
       
       <button @click="fetchGroups" :disabled="isLoadingGroups"
-              class="text-xs font-mono border border-cyan-800/80 hover:border-cyan-500 bg-slate-900/50 text-cyan-400 py-1.5 px-3 rounded-lg hover:shadow-[0_0_10px_rgba(34,211,238,0.2)] transition-all">
+              class="w-full sm:w-auto flex justify-center items-center text-xs font-mono border border-cyan-800/80 hover:border-cyan-500 bg-slate-900/50 text-cyan-400 py-2.5 sm:py-1.5 px-4 rounded-lg hover:shadow-[0_0_10px_rgba(34,211,238,0.2)] transition-all">
         {{ isLoadingGroups ? '更新中...' : '🔄 重新整理' }}
       </button>
     </div>
@@ -345,12 +345,12 @@ onMounted(async () => {
               </h3>
               
               <!-- 日期選擇器 -->
-              <div class="flex items-center gap-2 text-xs font-mono">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 text-xs font-mono w-full sm:w-auto">
                 <input type="date" v-model="startDate" 
-                       class="bg-slate-950/60 border border-slate-800 rounded px-2.5 py-1.5 text-slate-300 focus:outline-none focus:border-cyan-500 transition-colors" />
-                <span class="text-slate-600">~</span>
+                       class="w-full sm:w-auto bg-slate-950/60 border border-slate-800 rounded px-2.5 py-2 sm:py-1.5 text-slate-300 focus:outline-none focus:border-cyan-500 transition-colors" />
+                <span class="text-slate-600 hidden sm:block shrink-0">~</span>
                 <input type="date" v-model="endDate" 
-                       class="bg-slate-950/60 border border-slate-800 rounded px-2.5 py-1.5 text-slate-300 focus:outline-none focus:border-cyan-500 transition-colors" />
+                       class="w-full sm:w-auto bg-slate-950/60 border border-slate-800 rounded px-2.5 py-2 sm:py-1.5 text-slate-300 focus:outline-none focus:border-cyan-500 transition-colors" />
               </div>
             </div>
 
@@ -391,22 +391,22 @@ onMounted(async () => {
           <template v-else>
             
             <!-- 數據看板 (各種資料卡片) -->
-            <div class="grid grid-cols-3 gap-4">
-              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group">
-                <div class="text-xs font-mono text-slate-500 uppercase">總錯字次數 (TOTAL TYPOS)</div>
-                <div class="text-3xl font-black text-cyan-400 mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start">
+                <div class="text-xs font-mono text-slate-500 uppercase">總錯字次數 <span class="hidden sm:inline">(TOTAL TYPOS)</span></div>
+                <div class="text-2xl sm:text-3xl font-black text-cyan-400 mt-0 sm:mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
                   {{ stats.summary.total_typos }}
                 </div>
               </div>
-              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group">
-                <div class="text-xs font-mono text-slate-500 uppercase">犯錯人數 (PLAYERS)</div>
-                <div class="text-3xl font-black text-cyan-400 mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
+              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start">
+                <div class="text-xs font-mono text-slate-500 uppercase">犯錯人數 <span class="hidden sm:inline">(PLAYERS)</span></div>
+                <div class="text-2xl sm:text-3xl font-black text-cyan-400 mt-0 sm:mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
                   {{ stats.summary.distinct_users }}
                 </div>
               </div>
-              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group">
-                <div class="text-xs font-mono text-slate-500 uppercase">錯字種類 (UNIQUE WORDS)</div>
-                <div class="text-3xl font-black text-cyan-400 mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
+              <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/60 rounded-2xl p-4 shadow-lg hover:border-cyan-500/30 transition-all group flex sm:flex-col items-center sm:items-start justify-between sm:justify-start">
+                <div class="text-xs font-mono text-slate-500 uppercase">錯字種類 <span class="hidden sm:inline">(UNIQUE WORDS)</span></div>
+                <div class="text-2xl sm:text-3xl font-black text-cyan-400 mt-0 sm:mt-1 font-mono tracking-wider group-hover:text-cyan-300 transition-colors">
                   {{ stats.summary.distinct_typos }}
                 </div>
               </div>
