@@ -23,6 +23,11 @@ const router = createRouter({
                     path: '/admin/heroes', // 💡 移除斜線，讓它相對於父層
                     name: 'admin-heroes',
                     component: () => import('@/views/HeroList.vue')
+                },
+                {
+                    path: '/admin/typos',
+                    name: 'admin-typos',
+                    component: () => import('@/views/TypoStats.vue')
                 }
             ]
         },

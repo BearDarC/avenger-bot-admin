@@ -25,5 +25,20 @@ api.interceptors.request.use(config => {
 });
 
 // 回應攔截器 (可以在這裡統一處理錯誤，例如 401 未授權)
+api.interceptors.response.use(response => {
+    return response;
+}, error => {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+        // 🌟 排除驗證 API 本身 (/auth/verify) 的 401/403 錯誤，避免登入頁顯示錯誤時也觸發頁面重整
+        const isVerifyEndpoint = error.config && error.config.url && error.config.url.includes('/auth/verify');
+        
+        if (!isVerifyEndpoint) {
+            localStorage.removeItem('adminToken');
+            // 重新整理頁面以觸發 Router Guard 導回登入頁
+            window.location.reload();
+        }
+    }
+    return Promise.reject(error);
+});
 
 export default api;

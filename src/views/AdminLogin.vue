@@ -2,9 +2,11 @@
 import {ref, onMounted} from 'vue';
 import {useRouter} from 'vue-router';
 import {toast} from 'vue3-toastify';
+import axios from '@/utils/axios'; // 🌟 引入 axios 實例
 
 const inputToken = ref('');
 const router = useRouter();
+const isSubmitting = ref(false); // 🌟 避免重複提交
 
 // 從環境變數讀取版本號，如果沒有設定則預設為 '1.0'
 const appVersion = import.meta.env.VITE_APP_VERSION || '1.0';
@@ -16,18 +18,37 @@ onMounted(() => {
   }
 });
 
-const handleLogin = () => {
+const handleLogin = async () => {
   if (!inputToken.value.trim()) {
     toast.error('請輸入管理員密碼！');
     return;
   }
 
-  localStorage.setItem('adminToken', inputToken.value);
+  try {
+    isSubmitting.value = true;
+    
+    // 🌟 向後端發送驗證請求，將 Token 帶在 Request Header 中
+    await axios.post('/auth/verify', {}, {
+      headers: {
+        'X-Admin-Token': inputToken.value
+      }
+    });
 
-  toast.success('登入成功！');
+    localStorage.setItem('adminToken', inputToken.value);
+    toast.success('登入成功！');
 
-  // 登入成功後，將使用者導向首頁（或未來的後台管理儀表板）
-  router.push('/admin/heroes');
+    // 登入成功後，將使用者導向首頁
+    router.push('/admin/heroes');
+  } catch (error: any) {
+    console.error('驗證失敗:', error);
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+      toast.error('管理員授權碼錯誤，請重新輸入！');
+    } else {
+      toast.error('連線伺服器失敗，請檢查網路連線或稍後再試！');
+    }
+  } finally {
+    isSubmitting.value = false;
+  }
 };
 </script>
 
@@ -76,9 +97,10 @@ const handleLogin = () => {
         </div>
 
         <div class="pt-2">
-          <button type="submit"
-                  class="w-full flex justify-center items-center py-3 px-4 border border-cyan-500/50 rounded-lg shadow-sm text-sm font-bold text-cyan-300 bg-cyan-900/30 hover:bg-cyan-800/50 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all duration-300 hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] uppercase tracking-widest">
-            連線 / CONNECT
+          <button type="submit" :disabled="isSubmitting"
+                  class="w-full flex justify-center items-center py-3 px-4 border border-cyan-500/50 rounded-lg shadow-sm text-sm font-bold text-cyan-300 bg-cyan-900/30 hover:bg-cyan-800/50 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all duration-300 hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed">
+            <span v-if="isSubmitting">驗證中 / VERIFYING...</span>
+            <span v-else>連線 / CONNECT</span>
           </button>
         </div>
       </form>
