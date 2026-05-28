@@ -32,6 +32,7 @@ export default defineConfig(({mode}) => ({
                 theme_color: '#111827', // Tailwind dark color
                 background_color: '#111827',
                 display: 'standalone',
+                start_url: mode === 'development' ? '/admin/' : '/Avenger/admin/',
                 icons: [
                     {
                         src: 'logo.png', // 抓 public/logo.png

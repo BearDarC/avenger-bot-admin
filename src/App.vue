@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {RouterView} from 'vue-router'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
@@ -7,7 +7,7 @@ import {RouterView} from 'vue-router'
     <!-- 你可以把共用的導覽列 (Navbar) 或頁首放在這裡 -->
   </header>
   <main>
-    <RouterView/>
+    <RouterView />
   </main>
 </template>
 
