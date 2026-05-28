@@ -4,6 +4,7 @@ import {defineConfig} from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from "@tailwindcss/vite";
+import {VitePWA} from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({mode}) => ({
@@ -17,6 +18,29 @@ export default defineConfig(({mode}) => ({
         vue(),
         vueDevTools(),
         tailwindcss(),
+        VitePWA({
+            registerType: 'autoUpdate',
+            injectRegister: 'auto',
+            workbox: {
+                // 快取所有靜態資源
+                globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+            },
+            manifest: {
+                name: 'AvengerBot Dashboard',
+                short_name: 'Avenger',
+                description: 'AvengerBot Management System',
+                theme_color: '#111827', // Tailwind dark color
+                background_color: '#111827',
+                display: 'standalone',
+                icons: [
+                    {
+                        src: 'logo.png', // 抓 public/logo.png
+                        sizes: '512x512',
+                        type: 'image/png'
+                    }
+                ]
+            }
+        })
     ],
     resolve: {
         alias: {
