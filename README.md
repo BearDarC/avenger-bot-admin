@@ -1,104 +1,72 @@
-# 🛡️ AvengerBot Admin Dashboard (神盾局管理後台)
+# 🛡️ AvengerBot 管理後台 (前端)
 
-這是一個極具 **科幻 / 賽博龐克 (Cyberpunk) 風格** 的深色主題管理後台。作為 AvengerBot 的前端介面，本專案採用 Vue 3 (Composition API) 構建，並深度整合 Laravel 後端 API，提供流暢的 SPA (單頁應用程式) 體驗。
+這是 AvengerBot 的專屬管理網頁，使用 **Vue 3 (Composition API)** 搭配 **Tailwind CSS v4** 與 **TypeScript** 打造。
 
----
+整體介面設計成神盾局科技感的深色主題（黑底、霓虹冷光與毛玻璃效果），主要讓管理員可以直接在網頁上視覺化維護英雄資料、調整打王難度數值、上傳英雄圖庫，還能隨時查看各個 LINE 群組的錯字統計分析。
 
-## ✨ 核心特色功能
-
-- **科幻儀表板 UI**：全站深色模式，帶有霓虹發光特效、毛玻璃背景與終端機風格字體。
-- **英雄與首領管理 (Hero & Boss Management)**：一站式的 CRUD 泡泡視窗 (Modal) 操作，無需跳轉頁面。
-- **動態雷達能力圖**：即時預覽英雄與首領在不同等級下的能力數值 (HP, EXP, ATK, DEF)。
-- **專屬影像資料庫 (Gallery)**：支援多圖上傳、預覽、以及帶有防呆警告的永久刪除機制。
-- **自動化混合部署 (Embedded SPA)**：透過客製化腳本，一鍵編譯並無縫整合至 Laravel 後端託管。
+- **使用技術**：Vue 3.5、Vite 8、TypeScript、Tailwind CSS v4、Pinia、Vue Router、Vite-PWA、Axios
 
 ---
 
-## 🛠️ 技術堆疊 (Tech Stack)
+## 🖥️ 核心功能模組
 
-- **框架**: [Vue 3](https://vuejs.org/) (Composition API / `<script setup>`)
-- **建置工具**: Vite
-- **路由**: Vue Router (支援動態基底路徑切換)
-- **樣式**: Tailwind CSS
-- **HTTP 客戶端**: Axios
-- **狀態與提示**: `vue3-toastify` (全域通知)
+### 1. 🔐 登入驗證與全域路由守衛
 
----
+- **Token 憑證授權**：進入後台需輸入管理員安全金鑰，登入後憑證會安全儲存在瀏覽器的 `localStorage` 中。
+- **自動帶入標頭**：Axios 請求攔截器會在每次呼叫 API 時，自動在 Header 補上 `X-Admin-Token`，簡化各頁面 API 呼叫流程。
+- **逾期自動登出**：當憑證失效或後端回傳 401/403 時，系統會自動清除儲存的 Token 並重新導回登入頁。
+- **全域路由防護 (Route Guard)**：Vue Router 內建頁面守衛，未登入者無法任意存取 `/admin/*` 頁面，未經授權的連線一律被攔截導回登入頁。
 
-## ⚙️ 環境變數設定
+### 2. 🦸 英雄管理模組 (`HeroList.vue`)
 
-專案會根據指令自動讀取對應的環境變數檔。請在專案根目錄建立以下兩個檔案：
+- **英雄清單與即時搜尋**：快速篩選與瀏覽目前系統內的所有英雄名單，支援新增、修改名稱與刪除。
+- **等級數值曲線調控**：直覺調整英雄各等級的基礎生命值 (HP)、攻擊力 (ATK)、防禦力 (DEF) 與升級所需的經驗值 (EXP)。
+- **英雄圖庫彈窗管理**：點開英雄卡片即可檢視所有已綁定的照片、上傳新照片，並具備防呆確認刪除機制，防止手滑誤刪。
 
-### 1. 本地開發用 (`.env.development`)
-```env
-# 本地開發時，前端是從根目錄啟動的
-VITE_ROUTER_BASE=/
-# 本地開發時，API 直接打 /api，再交由 Vite Proxy 轉發給 Laravel 8000
-VITE_API_BASE_URL=/api
-# 系統版本號
-VITE_APP_VERSION=1.0-dev
-```
+### 3. 👾 Boss 首領數值調控 (`BossList.vue`)
 
-### 2. 正式上線用 (`.env.production`)
-```env
-# 正式上線時，Laravel 會將靜態檔案放在 /Avenger/ 子目錄下
-VITE_ROUTER_BASE=/dir/
-# 正式上線時，打 API 必須加上前綴
-VITE_API_BASE_URL=/dir/api
-# 系統版本號 (每次大更新請調整此數值以破除快取)
-VITE_APP_VERSION=1.0
-```
+- **首領名冊維護**：管理遊戲中出現的各種對戰 Boss 資料。
+- **階級強度設定**：調整 Boss 各等級對應的血量上限與擊倒後獲得的經驗值回饋，輕鬆平衡 RPG 遊戲的挑戰難度。
+
+### 4. 📱 PWA (Progressive Web App) 支援
+
+- **離線快取**：透過 Service Worker 快取靜態資源，第二次開啟時載入極為迅速。
+- **應用程式模式**：支援在 Chrome、Edge 與手機瀏覽器上直接「安裝應用程式」，像桌面軟體一樣在獨立視窗內全螢幕運行。
 
 ---
 
-## 🚀 開發與部署指令
+## 🚀 嵌入式架構特點
 
-本專案已配備客製化的 `deploy.mjs` 腳本，可自動清理並搬移打包檔案至鄰近的 Laravel 專案 (`../../laravel`) 中。
+本專案與後端採用緊密整合的嵌入式架構：
 
-### 📦 專案安裝
-```sh
-npm install
-```
-
-### 🧑‍💻 本地開發模式 (HMR)
-啟動 Vite 開發伺服器，支援熱更新。API 請求將自動透過 proxy 轉發至 `http://localhost:8000`。
-```sh
-npm run dev
-```
-
-### 🕵️‍♂️ 本地整合部署測試
-以 `development` 模式打包，並將檔案部署到本地端的 Laravel public 目錄。適用於測試 Laravel 整合效果 (`http://127.0.0.1:8000/admin`)。
-```sh
-npm run deploy:local
-```
-
-### ☁️ 正式上線部署
-以 `production` 模式打包，加上 `/dir` 子目錄前綴，並將檔案部署到本地 Laravel 資料夾。
-```sh
-npm run deploy
-```
-> **⚠️ 部署後續動作**：執行完畢後，請至 Laravel 專案進行 `git commit` 與 `git push`，然後在 Unraid 伺服器上執行 `git pull` 與 `php artisan view:clear` 即可完成網站更新。
+- **後端整合託管**：前端編譯打包後，靜態資源由後端 Web 伺服器直接提供，SPA 視圖則直接交給 Laravel Fallback 路由分發。
+- **零獨立前端伺服器**：不需要額外維護一套獨立的 Node.js 或 Nginx 前端伺服器，有效節省伺服器記憶體與維護成本。
+- **自動環境適配**：藉由環境變數切換，不管是本機開發或是上線部署至子目錄路徑（例如帶有前綴的路徑），資源網址與 Router Base 都會自動對齊。
 
 ---
 
-## 📂 目錄結構重點
+## 📂 檔案目錄結構
 
 ```text
 CharlieVue/AvengerBot/
- ├── src/
- │   ├── assets/        # Tailwind 與全域 CSS
- │   ├── composables/   # 共用邏輯 (useHeroes, useBosses)
- │   ├── layouts/       # 頁面外框 (AppLayout, 包含側邊欄與登出邏輯)
- │   ├── router/        # Vue Router (包含登入攔截守衛)
- │   ├── utils/         # 工具函式 (axios 實體封裝)
- │   └── views/         # 頁面視圖 (AdminLogin, HeroList, BossList)
- ├── deploy.mjs         # 🌟 自動化搬移部署腳本
- ├── vite.config.ts     # Vite 設定 (包含 Proxy 與動態 base 路徑)
- └── tailwind.config.js # Tailwind 設計系統設定
+├── src/
+│   ├── assets/
+│   │   └── tailwind.css         # Tailwind CSS v4 入口與深色主題樣式定義
+│   ├── composables/             # 邏輯抽取層
+│   │   ├── useHeroes.ts         # 英雄資料與圖片上傳商業邏輯
+│   │   └── useBosses.ts         # Boss 數值與等級調控邏輯
+│   ├── layouts/
+│   │   └── AppLayout.vue        # 後台整體外框（側邊導航列、頂部狀態、登出操作）
+│   ├── router/
+│   │   └── index.ts             # 路由定義與權限檢查守衛 (beforeEach)
+│   ├── utils/
+│   │   └── axios.ts             # Axios 實體（請求攔截自動帶入 Token、401 統一處理）
+│   ├── views/                   # 各頁面視圖
+│   │   ├── AdminLogin.vue       # 管理員登入頁面
+│   │   ├── HeroList.vue         # 英雄與圖片庫管理頁面
+│   │   └── ossList.vue          # Boss 數值曲線管理頁面
+│   ├── App.vue                  # 根元件
+│   └── main.ts                  # 入口檔案（掛載 Pinia、Router、PWA）
+├── deploy.mjs                   # 自動同步至後端專案目錄的搬移程式
+└── vite.config.ts               # Vite 核心設定（包含 Proxy、PWA、Tailwind 支援）
 ```
-
----
-
-> **System Status**: `ONLINE`  
-> **Security Level**: `MAXIMUM`  
-> **Access**: `AUTHORIZED PERSONNEL ONLY`
