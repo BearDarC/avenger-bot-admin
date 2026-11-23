@@ -1,20 +1,24 @@
 import fs from 'node:fs'
 import { execSync } from 'node:child_process'
 
-const commitMsgFile = process.argv[2]
-if (!commitMsgFile || !fs.existsSync(commitMsgFile)) {
+const rawMsg = execSync('git log -1 --pretty=%B', { encoding: 'utf8' }).trim()
+if (!rawMsg) {
   process.exit(0)
 }
 
-const rawMsg = fs.readFileSync(commitMsgFile, 'utf8')
 const firstLine = (rawMsg.split(/\r?\n/)[0] || '').trim()
 if (!firstLine) {
   process.exit(0)
 }
 
 // 跳過 Merge、Revert 或明確標記 [skip-version] 的 commit
+const parents = execSync('git log -1 --pretty=%P', { encoding: 'utf8' })
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean)
+
 if (
-  fs.existsSync('.git/MERGE_HEAD') ||
+  parents.length > 1 ||
   firstLine.startsWith('Merge ') ||
   firstLine.startsWith('Revert ') ||
   rawMsg.includes('[skip-version]')
@@ -93,5 +97,6 @@ if (fs.existsSync(changelogFile)) {
   fs.writeFileSync(changelogFile, `# 版本更新記錄 (Changelog)\n\n---\n\n${entry}`, 'utf8')
 }
 
-// 將更新後的 VERSION、package.json 與 CHANGELOG.md 一併加入本次 commit
+// 將更新後的 VERSION、package.json 與 CHANGELOG.md 併入剛剛的 commit
 execSync('git add VERSION package.json CHANGELOG.md', { stdio: 'inherit' })
+execSync('git commit --amend --no-edit --no-verify', { stdio: 'inherit' })
