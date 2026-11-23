@@ -70,3 +70,9 @@ CharlieVue/AvengerBot/
 ├── deploy.mjs                   # 自動同步至後端專案目錄的搬移程式
 └── vite.config.ts               # Vite 核心設定（包含 Proxy、PWA、Tailwind 支援）
 ```
+
+---
+
+## 📜 版本更新記錄
+
+詳細的過往版本變更與更新歷程，請參閱 [CHANGELOG.md](./CHANGELOG.md)。

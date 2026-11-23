@@ -1,0 +1,2 @@
+#!/bin/sh
+node "$(dirname "$0")/update-version.mjs" "$1"
