@@ -1,5 +1,14 @@
 # AGENTS.md — avenger-bot-admin
 
+AvengerBot 聊天機器人的管理後台網頁，讓管理員維護英雄、Boss、等級數值與圖庫，並查看錯字統計。
+
+- **技術**：Vue 3、TypeScript、Vite、Tailwind CSS
+- **注意**：`npm run deploy` 會直接覆寫 `avenger-bot-api` 裡的後台建置產物。
+
+## 搭配的 repo
+
+- `avenger-bot-api`：後端，提供本專案所需的 API
+
 ## Commit 規範
 
 - **同步更新 Changelog**：每次 commit 都要依本次變更內容，用台灣繁體中文寫摘要，分類至 `Added`／`Changed`／`Removed`，並視變更幅度更新版本號（遵循 Keep a Changelog 格式），寫入根目錄 `CHANGELOG.md`，納入同一次 commit。
